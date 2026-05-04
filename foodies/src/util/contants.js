@@ -1,0 +1,1 @@
+export const RAZORPAY_KEY = "rzp_test_SkFFcNi7XjE4cS";
