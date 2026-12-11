@@ -3,6 +3,13 @@
 This repository contains the customer app (`foodies`), the admin panel
 (`adminpanel`), and the Spring Boot API (`foodiesapi`).
 
+## Live websites
+
+- **Customer website:** [foodies-tanishq.vercel.app](https://foodies-tanishq.vercel.app/)
+- **Admin panel:** [foodies-admin-tanishq.vercel.app](https://foodies-admin-tanishq.vercel.app/)
+
+The admin panel requires an account with administrator access.
+
 ## Run locally
 
 You need Node.js 22.12 or newer, JDK 21, and a running MongoDB instance. The
