@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { useState } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
 import AddFood from "./pages/AddFood/AddFood";
 import ListFood from "./pages/ListFood/ListFood";
 import Orders from "./pages/Orders/Orders";
@@ -9,10 +9,10 @@ import { ToastContainer } from 'react-toastify';
 
 
 const App = () => {
-    const [sidebarVisible, setSidebarVisible] = useState(true);
+    const [sidebarVisible, setSidebarVisible] = useState(() => window.innerWidth >= 768);
     
     const toggleSidebar = () => {
-        setSidebarVisible(!sidebarVisible);
+        setSidebarVisible(visible => !visible);
     };
   return (
     <div className="d-flex" id="wrapper">
@@ -28,6 +28,7 @@ const App = () => {
             <Route path="/list" element={<ListFood />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/" element={<ListFood />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
       </div>

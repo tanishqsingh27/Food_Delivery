@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.stream.Collectors;
+import java.util.Locale;
 
 @Service
 @AllArgsConstructor
@@ -20,8 +21,9 @@ public class AppUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        UserEntity user = userRepository.findByEmail(email)
+        UserEntity user = userRepository.findByEmailIgnoreCase(email.trim().toLowerCase(Locale.ROOT))
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        return new User(user.getEmail(),user.getPassword(), Collections.emptyList());
+        return User.withUsername(user.getEmail()).password(user.getPassword())
+                .roles("ADMIN".equals(user.getRole()) ? "ADMIN" : "USER").build();
     }
 }

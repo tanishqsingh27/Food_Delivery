@@ -1,4 +1,4 @@
-import React,{ useContext } from 'react';
+import { useContext } from 'react';
 import './Cart.css';
 import { StoreContext } from '../../context/StoreContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -7,7 +7,6 @@ import { calculateCartTotals } from '../../util/cartUtils';
 const Cart = () => {
     const navigate = useNavigate();
   const {foodList, increaseQty, decreaseQty, quantities, removeFromCart} = useContext(StoreContext);
-    useContext(StoreContext);
 
   const cartItems = foodList.filter(food => quantities[food.id] > 0); 
 
@@ -38,14 +37,14 @@ const Cart = () => {
                       </div>
                       <div className="col-md-2">
                           <div className="input-group">
-                              <button className="btn btn-outline-secondary btn-sm" type="button" onClick={() => decreaseQty(food.id)}>-</button>
+                              <button className="btn btn-outline-secondary btn-sm" type="button" aria-label={`Decrease ${food.name} quantity`} onClick={() => decreaseQty(food.id)}>-</button>
                               <input style={{ "maxWidth": "100px" }} type="text" className="form-control  form-control-sm text-center quantity-input" value={quantities[food.id]} readOnly />
-                              <button className="btn btn-outline-secondary btn-sm" type="button" onClick={() => increaseQty(food.id)}>+</button>
+                              <button className="btn btn-outline-secondary btn-sm" type="button" aria-label={`Increase ${food.name} quantity`} onClick={() => increaseQty(food.id)}>+</button>
                           </div>
                       </div>
                       <div className="col-md-2 text-end">
                           <p className="fw-bold">&#8377;{(food.price*quantities[food.id]).toFixed(2)}</p>
-                          <button className="btn btn-sm btn-outline-danger" onClick={() => removeFromCart(food.id)}>
+                          <button className="btn btn-sm btn-outline-danger" aria-label={`Remove ${food.name} from cart`} onClick={() => removeFromCart(food.id)}>
                             <i className="bi bi-trash"></i>
                           </button>
                       </div>

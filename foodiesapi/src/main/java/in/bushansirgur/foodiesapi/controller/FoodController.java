@@ -18,7 +18,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/foods")
 @AllArgsConstructor
-@CrossOrigin("*")
+//@CrossOrigin("*")
 public class FoodController {
 
     private final FoodService foodService;

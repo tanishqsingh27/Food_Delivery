@@ -1,6 +1,9 @@
 package in.bushansirgur.foodiesapi.filters;
 
 import in.bushansirgur.foodiesapi.util.JwtUtil;
+import io.jsonwebtoken.JwtException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.dao.DataAccessException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,6 +33,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         final String authHeader = request.getHeader("Authorization");
         if(StringUtils.hasText(authHeader) && authHeader.startsWith("Bearer ")){
+          try {
             String token = authHeader.substring(7);
             String email = jwtUtil.extractUsername(token);
 
@@ -44,6 +48,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authenticationToken);
                 }
             }
+          } catch (JwtException | IllegalArgumentException | AuthenticationException ex) {
+              SecurityContextHolder.clearContext();
+              response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+              response.setContentType("application/json");
+              response.getWriter().write("{\"message\":\"Your session is invalid or expired. Please sign in again.\"}");
+              return;
+          } catch (DataAccessException ex) {
+              SecurityContextHolder.clearContext();
+              response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+              response.setContentType("application/json");
+              response.getWriter().write("{\"message\":\"Database is unavailable. Check that MongoDB is running.\"}");
+              return;
+          }
         }
         filterChain.doFilter(request, response);
     }

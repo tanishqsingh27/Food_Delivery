@@ -18,4 +18,6 @@ public class UserEntity {
     private String name;
     private String email;
     private String password;
+    @Builder.Default
+    private String role = "USER";
 }

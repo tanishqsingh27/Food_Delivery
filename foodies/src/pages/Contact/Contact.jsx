@@ -1,4 +1,3 @@
-import React from 'react';
 import './Contact.css';
 
 const Contact = () => {
@@ -9,7 +8,8 @@ const Contact = () => {
             <div className="col-lg-8">
                 <div className="contact-form p-5 shadow-sm bg-white">
                     <h2 className="text-center mb-4">Get in Touch</h2>
-                    <form>
+                    <p className="text-muted" role="status">Contact messaging is currently unavailable.</p>
+                    <form onSubmit={(event) => event.preventDefault()}>
                         <div className="row g-3">
                             <div className="col-md-6">
                                 <input type="text" className="form-control custom-input" placeholder="First Name" />
@@ -24,7 +24,7 @@ const Contact = () => {
                                 <textarea className="form-control custom-input" rows="5" placeholder="Your Message"></textarea>
                             </div>
                             <div className="col-12">
-                                <button className="btn btn-primary w-100 py-3" type="submit">Send Message</button>
+                                <button className="btn btn-primary w-100 py-3" type="submit" disabled>Send Message</button>
                             </div>
                         </div>
                     </form>

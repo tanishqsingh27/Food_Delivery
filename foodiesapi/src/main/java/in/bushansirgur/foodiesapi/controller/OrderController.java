@@ -5,6 +5,7 @@ import in.bushansirgur.foodiesapi.io.OrderRequest;
 import in.bushansirgur.foodiesapi.io.OrderResponse;
 import in.bushansirgur.foodiesapi.service.OrderService;
 import lombok.AllArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,9 +19,14 @@ public class OrderController {
 
     private final OrderService orderService;
 
+    @GetMapping("/payment-config")
+    public Map<String, Object> paymentConfig() {
+        return orderService.paymentConfig();
+    }
+
     @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderResponse createOrderWithPayment(@RequestBody OrderRequest request) throws RazorpayException {
+    public OrderResponse createOrderWithPayment(@Valid @RequestBody OrderRequest request) throws RazorpayException {
         OrderResponse response = orderService.createOrderWithPayment(request);
         return response;
     }

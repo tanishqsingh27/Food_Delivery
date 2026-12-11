@@ -1,40 +1,21 @@
-import axios from "axios";
-
-
-const API_URL = "http://localhost:8080/api/cart";
+import { api, authHeaders } from './api';
 
 export const addToCart = async (foodId, token) => {
-  try {
-    await axios.post(
-      API_URL, 
-      {foodId}, {headers:{Authorization: `Bearer ${token}`}}
-    );
-  } catch (error) {
-    console.error("Error while adding the cart data:", error);
-  }
-}
-
+  const { data } = await api.post('/cart', { foodId }, authHeaders(token));
+  return data.items || {};
+};
 
 export const removeQtyFromCart = async (foodId, token) => {
-  try {
-    await axios.post(
-    API_URL+"/remove", 
-      { foodId }, 
-      { headers: {Authorization: `Bearer ${token}` }}
-    );
-  } catch (error) {
-    console.error("Error while removing qty from cart:", error);
-  }
-}
+  const { data } = await api.post('/cart/remove', { foodId }, authHeaders(token));
+  return data.items || {};
+};
 
+export const removeCartItem = async (foodId, token) => {
+  const { data } = await api.delete(`/cart/items/${encodeURIComponent(foodId)}`, authHeaders(token));
+  return data.items || {};
+};
 
 export const getCartData = async (token) => {
-  try {
-    const response = await axios.get(API_URL, 
-      { headers: { Authorization: `Bearer ${token}` },
-    });
-    return response.data.items;
-  } catch (error) {
-    console.error("Error fetching cart data:", error);
-  }
-}
+  const { data } = await api.get('/cart', authHeaders(token));
+  return data.items || {};
+};

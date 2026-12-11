@@ -1,12 +1,12 @@
-import React, { use, useState } from 'react';
+import { useState } from 'react';
 import './Register.css';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { toast } from 'react-toastify';
 import { registerUser } from '../../service/authService';
 
 const Register = () => {
   const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
   const [data, setData] = useState({
     name: '',
     email: '',
@@ -21,6 +21,8 @@ const Register = () => {
 
   const onSubmitHandler = async (event) => {
     event.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
     try {
       const response = await registerUser(data);
       if(response.status === 201) {
@@ -30,7 +32,10 @@ const Register = () => {
         toast.error("Registration failed. Please try again.");
       }
     } catch (error) {
-      toast.error("Registration failed. Please try again.");
+      const message = error.response?.data?.message || "Registration failed. Please try again.";
+      toast.error(message);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -41,7 +46,7 @@ const Register = () => {
         <div className="card border-0 shadow rounded-3 my-5">
           <div className="card-body p-4 p-sm-5">
             <h5 className="card-title text-center mb-5 fw-light fs-5">Sign Up</h5>
-            <form onSubmit={onSubmitHandler}>
+            <form onSubmit={onSubmitHandler} onReset={() => setData({ name: '', email: '', password: '' })}>
 
               <div className="form-floating mb-3">
                 <input type="text" className="form-control" id="floatingName" placeholder="John Doe" name="name" value={data.name} onChange={onChangeHandler} required />
@@ -53,13 +58,12 @@ const Register = () => {
                 <label htmlFor="floatingInput">Email address</label>
               </div>
               <div className="form-floating mb-3">
-                <input type="password" className="form-control" id="floatingPassword" placeholder="Password" name="password" value={data.password} onChange={onChangeHandler} required />
+                <input type="password" className="form-control" id="floatingPassword" placeholder="Password" name="password" value={data.password} onChange={onChangeHandler} required minLength={6} maxLength={72} autoComplete="new-password" />
                 <label htmlFor="floatingPassword">Password</label>
               </div>
             
               <div className="d-grid">
-                <button className="btn btn-outline-primary btn-login text-uppercase" type="submit">Sign
-                  Up</button>
+                <button className="btn btn-outline-primary btn-login text-uppercase" type="submit" disabled={submitting}>{submitting ? 'Signing up...' : 'Sign up'}</button>
                 <button className="btn btn-outline-danger btn-login text-uppercase mt-2" type="reset">Reset</button>
                 
               </div>

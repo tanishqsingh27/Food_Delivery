@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { StoreContext } from '../../context/StoreContext';
 
@@ -29,12 +29,12 @@ const FoodItem = ({name, description, id, imageUrl, price}) => {
               <Link className="btn btn-primary btn-sm" to={`/food/${id}`}>View Food</Link>
               {(quantities?.[id] || 0) > 0 ? (
                 <div className="d-flex align-items-center gap-2">
-                  <button className="btn btn-danger btn-sm" onClick={()=>decreaseQty(id)}><i className="bi bi-dash-circle"></i></button>
+                  <button className="btn btn-danger btn-sm" aria-label={`Decrease ${name} quantity`} onClick={()=>decreaseQty(id)}><i className="bi bi-dash-circle"></i></button>
                   <span className="fw-bold">{quantities[id]}</span>
-                  <button className="btn btn-success btn-sm" onClick={()=>increaseQty(id)}><i className="bi bi-plus-circle"></i></button>
+                  <button className="btn btn-success btn-sm" aria-label={`Increase ${name} quantity`} onClick={()=>increaseQty(id)}><i className="bi bi-plus-circle"></i></button>
                 </div>
               ) : (
-                <button className="btn btn-primary btn-sm" onClick={()=>increaseQty(id)}>
+                <button className="btn btn-primary btn-sm" aria-label={`Add ${name} to cart`} onClick={()=>increaseQty(id)}>
                   <i className="bi bi-plus-circle"></i></button>
               )}
           </div>

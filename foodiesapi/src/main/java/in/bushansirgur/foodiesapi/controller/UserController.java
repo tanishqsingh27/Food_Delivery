@@ -4,6 +4,7 @@ import in.bushansirgur.foodiesapi.io.UserRequest;
 import in.bushansirgur.foodiesapi.io.UserResponse;
 import in.bushansirgur.foodiesapi.service.UserService;
 import lombok.AllArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,7 +17,7 @@ public class UserController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse register(@RequestBody UserRequest request){
+    public UserResponse register(@Valid @RequestBody UserRequest request){
         return userService.registerUser(request);
     }
 }

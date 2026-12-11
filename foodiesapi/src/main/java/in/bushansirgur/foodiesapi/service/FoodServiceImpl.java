@@ -4,114 +4,125 @@ import in.bushansirgur.foodiesapi.entity.FoodEntity;
 import in.bushansirgur.foodiesapi.io.FoodRequest;
 import in.bushansirgur.foodiesapi.io.FoodResponse;
 import in.bushansirgur.foodiesapi.repository.FoodRepository;
-import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
-import software.amazon.awssdk.core.sync.RequestBody;
-import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.*;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.gridfs.GridFsTemplate;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Criteria;
 
 @Service
-public class FoodServiceImpl implements FoodService{
-
+public class FoodServiceImpl implements FoodService {
+    private static final Map<String, String> IMAGE_TYPES = Map.of(
+            "image/jpeg", ".jpg", "image/png", ".png", "image/webp", ".webp", "image/gif", ".gif");
+    private final FoodRepository foodRepository;
+    private final Path uploadDirectory;
     @Autowired
-    private S3Client s3Client;
-    @Autowired
-    private FoodRepository foodRepository;
+    private GridFsTemplate gridFs;
+    @Value("${app.image-storage:local}")
+    private String imageStorage = "local";
 
-    @Value("${aws.s3.bucketname}")
-    private String bucketName;
+    public FoodServiceImpl(FoodRepository foodRepository, @Value("${app.upload-dir:uploads}") String uploadDir) {
+        this.foodRepository = foodRepository;
+        this.uploadDirectory = Path.of(uploadDir).toAbsolutePath().normalize();
+    }
+
     @Override
     public String uploadFile(MultipartFile file) {
-        String filenameExtension=file.getOriginalFilename().substring(file.getOriginalFilename().lastIndexOf(".")+1);
-        String key=UUID.randomUUID().toString()+"."+filenameExtension;
-        try{
-            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                    .bucket(bucketName)
-                    .key(key)
-                    .acl("public-read")
-                    .contentType(file.getContentType())
-                    .build();
-            PutObjectResponse response=s3Client.putObject(putObjectRequest, RequestBody.fromBytes(file.getBytes()));
-            if(response.sdkHttpResponse().isSuccessful()){
-                return "http://"+bucketName+".s3.amazonaws.com/"+key;
-            }else{
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,"File uplaod failed");
+        String extension = file.getContentType() == null ? null : IMAGE_TYPES.get(file.getContentType());
+        if (file.isEmpty() || extension == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Upload a JPEG, PNG, WebP or GIF image");
+        }
+        String filename = UUID.randomUUID() + extension;
+        try {
+            if ("mongodb".equals(imageStorage)) {
+                try (var input = file.getInputStream()) {
+                    gridFs.store(input, filename, file.getContentType());
+                }
+                return "/uploads/" + filename;
             }
-        }catch(IOException ex){
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,"An error occured while uploading the file");
-
+            Files.createDirectories(uploadDirectory);
+            try (var input = file.getInputStream()) {
+                Files.copy(input, uploadDirectory.resolve(filename));
+            }
+            return "/uploads/" + filename;
+        } catch (IOException ex) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to save the image", ex);
         }
     }
 
     @Override
     public FoodResponse addFood(FoodRequest request, MultipartFile file) {
-        FoodEntity newFoodEntity=convertToEntity(request);
-        String imageUrl=uploadFile(file);
-        newFoodEntity.setImageUrl(imageUrl);
-        newFoodEntity=foodRepository.save(newFoodEntity);
-        return convertToResponse(newFoodEntity);
+        if (request == null || request.getName() == null || request.getName().isBlank()
+                || request.getDescription() == null || request.getDescription().isBlank()
+                || request.getCategory() == null || request.getCategory().isBlank()
+                || !Double.isFinite(request.getPrice()) || request.getPrice() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name, description, category and a positive price are required");
+        }
+        String imageUrl = uploadFile(file);
+        FoodEntity entity = FoodEntity.builder().name(request.getName().trim())
+                .description(request.getDescription().trim()).category(request.getCategory().trim())
+                .price(request.getPrice()).imageUrl(imageUrl).build();
+        try {
+            return convertToResponse(foodRepository.save(entity));
+        } catch (RuntimeException ex) {
+            deleteFile(imageUrl.substring(imageUrl.lastIndexOf('/') + 1));
+            throw ex;
+        }
     }
 
     @Override
     public List<FoodResponse> readFoods() {
-        List<FoodEntity>databaseEntries=foodRepository.findAll();
-        return databaseEntries.stream().map(object->convertToResponse(object)).collect(Collectors.toList());
+        return foodRepository.findAll().stream().map(this::convertToResponse).toList();
     }
 
     @Override
     public FoodResponse readFood(String id) {
-        FoodEntity existingFood = foodRepository.findById(id).orElseThrow(()->new RuntimeException("Food not found for the id:"+id));
-        return convertToResponse(existingFood);
+        return convertToResponse(foodRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Food not found")));
     }
 
     @Override
     public boolean deleteFile(String filename) {
-        DeleteObjectRequest deleteObjectRequest=DeleteObjectRequest.builder()
-                .bucket(bucketName)
-                .key(filename)
-                .build();
-        s3Client.deleteObject(deleteObjectRequest);
-        return true;
+        Path file = uploadDirectory.resolve(filename).normalize();
+        if (!file.getParent().equals(uploadDirectory)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid image filename");
+        }
+        if ("mongodb".equals(imageStorage)) {
+            gridFs.delete(Query.query(Criteria.where("filename").is(filename)));
+            return true;
+        }
+        try {
+            Files.deleteIfExists(file);
+            return true;
+        } catch (IOException ex) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to delete the image", ex);
+        }
     }
 
     @Override
     public void deleteFood(String id) {
-        FoodResponse response=readFood(id);
-        String imageUrl=response.getImageUrl();
-        String filename=imageUrl.substring(imageUrl.lastIndexOf("/")+1);
-        boolean isFileDelete=deleteFile(filename);
-        if(isFileDelete){
-            foodRepository.deleteById(response.getId());
+        FoodResponse food = readFood(id);
+        // Existing remote image URLs are retained; local deletions never contact AWS.
+        if (food.getImageUrl() != null && food.getImageUrl().startsWith("/uploads/")) {
+            deleteFile(food.getImageUrl().substring("/uploads/".length()));
         }
+        foodRepository.deleteById(id);
     }
 
-    private FoodEntity convertToEntity(FoodRequest request){
-        return FoodEntity.builder()
-                .name(request.getName())
-                .description(request.getDescription())
-                .category(request.getCategory())
-                .price(request.getPrice())
-                .build();
-    }
-
-    private FoodResponse convertToResponse(FoodEntity entity){
-        return FoodResponse.builder()
-                .id(entity.getId())
-                .name(entity.getName())
-                .description(entity.getDescription())
-                .category(entity.getCategory())
-                .price(entity.getPrice())
-                .imageUrl(entity.getImageUrl())
-                .build();
+    private FoodResponse convertToResponse(FoodEntity entity) {
+        return FoodResponse.builder().id(entity.getId()).name(entity.getName())
+                .description(entity.getDescription()).category(entity.getCategory())
+                .price(entity.getPrice()).imageUrl(entity.getImageUrl()).build();
     }
 }

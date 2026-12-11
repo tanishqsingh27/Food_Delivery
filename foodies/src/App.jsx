@@ -1,6 +1,6 @@
-import React, { useContext } from 'react';
+import { useContext } from 'react';
 import Menubar from './component/Menubar/Menubar';
-import { Route,Routes } from 'react-router-dom';
+import { Navigate, Route,Routes } from 'react-router-dom';
 import Home from './pages/Home/Home';
 import Contact from './pages/Contact/Contact';
 import ExploreFood from './pages/ExploreFood/ExploreFood';
@@ -27,10 +27,11 @@ const App = () => {
         <Route path='/explore' element={<ExploreFood />} />
         <Route path='/food/:id' element={<FoodDetails />} /> 
         <Route path='/cart' element={<Cart />} />
-        <Route path='/order' element={token ? <PlaceOrder /> : <Login />} />
-        <Route path='/login' element={token ? <Home /> : <Login />} />
-        <Route path='/register' element={token ? <Home /> : <Register />} />
-        <Route path='/myorders' element={token ? <MyOrders /> : <Login />} />
+        <Route path='/order' element={token ? <PlaceOrder /> : <Navigate to='/login' replace />} />
+        <Route path='/login' element={token ? <Navigate to='/' replace /> : <Login />} />
+        <Route path='/register' element={token ? <Navigate to='/' replace /> : <Register />} />
+        <Route path='/myorders' element={token ? <MyOrders /> : <Navigate to='/login' replace />} />
+        <Route path='*' element={<Navigate to='/' replace />} />
       </Routes>
     </div>
   )

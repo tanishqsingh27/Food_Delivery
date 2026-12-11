@@ -10,4 +10,5 @@ public interface CartService {
     void clearCart();
 
     CartResponse removeFromCart(CartRequest cartRequest);
+    CartResponse removeItem(String foodId);
 }

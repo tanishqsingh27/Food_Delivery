@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: foodies-api
+    runtime: docker
+    plan: free
+    rootDir: foodiesapi
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: IMAGE_STORAGE
+        value: mongodb
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false

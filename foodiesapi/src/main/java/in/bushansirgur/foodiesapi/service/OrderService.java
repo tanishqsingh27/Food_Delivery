@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface OrderService {
+    Map<String, Object> paymentConfig();
 
     OrderResponse createOrderWithPayment(OrderRequest request) throws RazorpayException;
 

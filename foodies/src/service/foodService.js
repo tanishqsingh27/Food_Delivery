@@ -1,24 +1,13 @@
-import axios from "axios";
+import { api, imageUrl } from './api';
 
-const  API_URL = 'http://localhost:8080/api/foods';
+const withImage = (food) => ({ ...food, imageUrl: imageUrl(food.imageUrl) });
 
 export const fetchFoodList = async () => {
-  try {
-    const response = await axios.get(API_URL); 
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching food list:", error);
-    throw error;
-  }
-}
-
+  const { data } = await api.get('/foods');
+  return data.map(withImage);
+};
 
 export const fetchFoodDetails = async (id) => {
-  try {
-    const response = await axios.get(API_URL+"/"+id);
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching food details:", error);
-    throw error;
-  }
-}
+  const { data } = await api.get(`/foods/${encodeURIComponent(id)}`);
+  return withImage(data);
+};

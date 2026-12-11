@@ -38,6 +38,11 @@ public class CartController {
         cartService.clearCart();
     }
 
+    @DeleteMapping("/items/{foodId}")
+    public CartResponse removeItem(@PathVariable String foodId) {
+        return cartService.removeItem(foodId);
+    }
+
     @PostMapping("/remove")
     public CartResponse removeFromCart(@RequestBody CartRequest request) {
         String foodId = request.getFoodId();

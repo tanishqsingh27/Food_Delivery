@@ -1,16 +1,18 @@
-# React + Vite
+# Foodies admin panel
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Install dependencies with `npm ci`, start the backend, then run `npm run dev`.
+The panel opens at http://localhost:5174. The customer app uses port 5173.
 
-Currently, two official plugins are available:
+The Vite development and preview servers forward `/api` and `/uploads` to
+http://localhost:8080. Copy `.env.example` to `.env.local` to override
+`API_PROXY_TARGET`. For a separately hosted production API, set
+`VITE_API_BASE_URL` before building and allow the panel origin in the API CORS
+configuration. With the default `/api` base, your production web server must
+forward `/api` and `/uploads` to the API.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Run `npm run lint` and `npm run build` to check the application.
+`npm run preview` serves the production build at http://localhost:4174.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The panel manages the food catalog and order status. Its API endpoints currently
+have no admin authentication; keep this local setup private until admin access
+control is configured.

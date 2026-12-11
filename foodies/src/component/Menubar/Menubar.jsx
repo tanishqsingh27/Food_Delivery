@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import { useContext, useState } from 'react';
 import './Menubar.css';
 import { assets } from '../../assets/assets';
 import { Link, useNavigate } from 'react-router-dom';
@@ -6,14 +6,12 @@ import { StoreContext } from '../../context/StoreContext';
 
 const Menubar = () => {
   const  [active, setActive] = useState("home");
-  const {quantities, token, setToken, setQuantities} = useContext(StoreContext);
+  const {quantities, token, setToken} = useContext(StoreContext);
   const uniqueItemsInCart = Object.values(quantities || {}).filter(qty => qty > 0).length;
   const navigate = useNavigate();
 
   const logout = () => {
-    localStorage.removeItem('token');
     setToken("");
-    setQuantities({});
     navigate('/');
   };
 

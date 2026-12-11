@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import FoodDisplay from '../../component/FoodDisplay/FoodDisplay.jsx';
 
 const ExploreFood = () => {

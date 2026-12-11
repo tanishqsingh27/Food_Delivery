@@ -1,0 +1,7 @@
+tmp/
+output/
+.env
+.env.*
+!.env.example
+.vercel/
+.deployment-secrets*

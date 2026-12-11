@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Header from '../../component/Header/Header';
 import ExploreMenu from '../../component/ExploreMenu/ExploreMenu';
 import FoodDisplay from '../../component/FoodDisplay/FoodDisplay';
